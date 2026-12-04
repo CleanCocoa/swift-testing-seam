@@ -73,7 +73,10 @@ extension TestingSeamMacro: AccessorMacro {
         providingAccessorsOf declaration: some DeclSyntaxProtocol,
         in context: some MacroExpansionContext
     ) throws -> [AccessorDeclSyntax] {
-        let property = try storedProperty(from: declaration, attribute: node)
+        // The peer expansion reports invalid declarations; reporting here too would duplicate them.
+        guard let property = try? storedProperty(from: declaration, attribute: node) else {
+            return []
+        }
         let storage = property.storageName
         let message = try message(from: node)
 
