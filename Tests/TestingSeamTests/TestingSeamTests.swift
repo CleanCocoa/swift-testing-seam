@@ -1,3 +1,5 @@
+import SwiftParser
+import SwiftSyntaxMacroExpansion
 import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 import XCTest
@@ -6,16 +8,25 @@ import TestingSeamMacros
 final class TestingSeamTests: XCTestCase {
     let macros: [String: any Macro.Type] = ["TestingSeam": TestingSeamMacro.self]
 
+    /// Expands `source` without `assertMacroExpansion`'s re-parse, which rejects the
+    /// `#if` around the setter's attribute although the compiler accepts it.
+    func expanded(_ source: String) -> String {
+        let context = BasicMacroExpansionContext()
+        return Parser.parse(source: source)
+            .expand(macros: self.macros, contextGenerator: { _ in context })
+            .description
+    }
+
     func testExpansionWithInitialValue() {
-        assertMacroExpansion(
-            """
+        XCTAssertEqual(
+            self.expanded("""
             final class Loader {
                 @TestingSeam var clock: any Clock = SystemClock()
             }
-            """,
-            expandedSource: """
+            """),
+            """
             final class Loader {
-                var clock: any Clock = SystemClock() {
+                var clock: any Clock {
                     @storageRestrictions(initializes: _clock)
                     init(initialValue) {
                         _clock = initialValue
@@ -33,19 +44,18 @@ final class TestingSeamTests: XCTestCase {
 
                 private var _clock: any Clock = SystemClock()
             }
-            """,
-            macros: macros
+            """
         )
     }
 
     func testCustomMessage() {
-        assertMacroExpansion(
-            """
+        XCTAssertEqual(
+            self.expanded("""
             struct S {
                 @TestingSeam(message: "Tests only") var count: Int
             }
-            """,
-            expandedSource: """
+            """),
+            """
             struct S {
                 var count: Int {
                     @storageRestrictions(initializes: _count)
@@ -65,8 +75,7 @@ final class TestingSeamTests: XCTestCase {
 
                 private var _count: Int
             }
-            """,
-            macros: macros
+            """
         )
     }
 
