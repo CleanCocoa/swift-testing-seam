@@ -30,6 +30,10 @@
 /// private var _clock: any Clock = SystemClock()
 /// ```
 ///
+/// Initializers cannot assign the property in non-DEBUG builds, because that
+/// assignment calls the unavailable setter. Give the property an initial value,
+/// or assign its backing store (`_clock = …`) in the initializer.
+///
 /// Because the `#if !DEBUG` check is emitted into the *using* module, it is the
 /// using module's build configuration that decides, which is what you want.
 ///

@@ -81,8 +81,8 @@ extension TestingSeamMacro: AccessorMacro {
         let message = try message(from: node)
 
         return [
-            // The init accessor lets the property keep its initial value and
-            // remain assignable from initializers even though it is now computed.
+            // The init accessor lets the property keep its initial value even
+            // though it is now computed.
             """
             @storageRestrictions(initializes: \(raw: storage))
             init(initialValue) {
