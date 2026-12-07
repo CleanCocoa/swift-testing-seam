@@ -55,7 +55,7 @@ Requires a Swift 6.2 toolchain or later.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChristianTietze/swift-testing-seam.git", branch: "main"),
+    .package(url: "https://github.com/CleanCocoa/swift-testing-seam.git", from: "0.1.0"),
 ],
 targets: [
     .target(
