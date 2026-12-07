@@ -43,11 +43,15 @@ private var _retries: Int = 3
 
 The `#if !DEBUG` lands in the module that uses the macro, so that module's build configuration decides whether the setter is available.
 
-## Limitations
+## Caveats
 
-- In release builds an initializer cannot assign the property, because the assignment calls the unavailable setter. Give the property an initial value, or assign the backing store (`self._retries = …`) in the initializer.
-- swift-syntax's parser rejects `#if` around an accessor attribute, although the compiler accepts it. `assertMacroExpansion` re-parses its output, so the expansion tests compare the expanded text directly instead.
-- Every client builds swift-syntax, which is slow, especially in release.
+- **Initializers in release:** `self.retries = …` in an `init` calls the unavailable setter, and the `init` accessor does not help; use an initial value or assign `self._retries`.
+- **swift-syntax parsing:** swift-syntax rejects `#if` around an accessor attribute that the compiler accepts (still true with 604.0.0).
+- **Expansion tests:** `assertMacroExpansion` fails on any swift-syntax parse error and cannot skip that check, so the tests expand with `expand(macros:)` and compare text.
+- **Test harness output:** the harness moves `= value` from the property to the backing store, so expected output must not keep it on the property.
+- **Duplicate diagnostics:** accessor and peer roles each run validation, so only one role may report errors.
+- **DEBUG vs release:** unit tests cannot switch build configurations; `Scripts/verify-build-configurations.sh` builds a real client in both.
+- **Build time:** every client builds swift-syntax; a clean release build of the fixture takes about 6 minutes.
 
 ## Installation
 
